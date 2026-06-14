@@ -1,0 +1,25 @@
+# Gradle / Android build outputs
+.gradle/
+.gradle-dist/
+build/
+app/build/
+app/.cxx/
+
+# Local machine config
+local.properties
+
+# IDE files
+.idea/
+*.iml
+
+# Runtime data
+server_data/
+__pycache__/
+*.pyc
+
+# Large training checkpoints are not Android runtime models.
+models/*.pt
+
+# Generated packages
+*.apk
+*.aab

@@ -1,0 +1,69 @@
+plugins {
+    id "com.android.application"
+}
+
+android {
+    namespace "com.example.speechtuning"
+    compileSdk 36
+    ndkVersion "28.0.12916984"
+    def whisperCppDir = rootProject.file("third_party/whisper.cpp")
+    def hasWhisperCpp = whisperCppDir.exists() && new File(whisperCppDir, "CMakeLists.txt").exists()
+
+    sourceSets {
+        main {
+            assets.srcDirs += ["$buildDir/generated/assets/localModels"]
+        }
+    }
+
+    defaultConfig {
+        applicationId "com.example.speechtuning"
+        minSdk 23
+        targetSdk 36
+        versionCode 1
+        versionName "0.1.0"
+
+        if (hasWhisperCpp) {
+            externalNativeBuild {
+                cmake {
+                    arguments "-DWHISPER_CPP_DIR=${whisperCppDir.absolutePath.replace('\\', '/')}"
+                    cppFlags "-std=c++17 -fexceptions -frtti"
+                }
+            }
+            ndk {
+                abiFilters "arm64-v8a"
+            }
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_11
+        targetCompatibility JavaVersion.VERSION_11
+    }
+
+    if (hasWhisperCpp) {
+        externalNativeBuild {
+            cmake {
+                path file("src/main/cpp/CMakeLists.txt")
+                version "3.31.5"
+            }
+        }
+    }
+
+    packaging {
+        jniLibs {
+            useLegacyPackaging = false
+        }
+    }
+}
+
+tasks.register("copyBundledWhisperModels", Copy) {
+    from(rootProject.file("models")) {
+        include("*.bin", "*.gguf")
+        into("models")
+    }
+    into(layout.buildDirectory.dir("generated/assets/localModels"))
+}
+
+tasks.named("preBuild").configure {
+    dependsOn("copyBundledWhisperModels")
+}
